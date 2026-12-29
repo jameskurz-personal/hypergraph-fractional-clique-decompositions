@@ -8,7 +8,7 @@ For groups of three, doubling the team size divides the share of groups you can 
 
 The core proof takes about two pages. It draws a random team in which every permitted group appears exactly as often as pure chance would allow, and no forbidden group ever appears. Only one formula could do this. It is a long sum of alternating plus and minus terms, and the key step shows that the total is always positive. The same idea gives new completion results for Steiner systems and other block designs, the structures behind balanced experiments and many error-correcting codes.
 
-[Read the paper (PDF)](paper/paper.pdf) · [Lean proof](lean/OptimalExponent.lean) · [Formal statements only](lean/PalomarChallenge.lean)
+[Read the paper (PDF)](paper/paper.pdf) · [Lean proof](lean/OptimalExponent.lean) · [Formal statements only](lean/PalomarChallenge.lean) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25760524) · [Hexagon](https://hexagonmath.org/abs/2612.11358)
 
 ## Main results
 

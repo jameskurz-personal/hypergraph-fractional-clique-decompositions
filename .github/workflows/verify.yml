@@ -45,7 +45,7 @@ jobs:
           print("Lean hygiene OK")
           PY
       - name: Run exact Python verification scripts
-        run: python3 scripts/verify_lemmas.py python3 scripts/verify_lemmas.py && python3 scripts/verify_host.pypython3 scripts/verify_lemmas.py && python3 scripts/verify_host.py python3 scripts/verify_host.py python3 scripts/verify_lemmas.py && python3 scripts/verify_host.pypython3 scripts/verify_lemmas.py && python3 scripts/verify_host.py python3 scripts/verify_sharp_constants.py
+        run: python3 scripts/verify_lemmas.py && python3 scripts/verify_host.py && python3 scripts/verify_sharp_constants.py
 
   lean:
     name: Lean 4.37.0 build, axiom audit, and kernel replay
