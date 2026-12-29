@@ -1,0 +1,18 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarOptimalExponent.fractional_general",
+    "PalomarOptimalExponent.fractional_explicit",
+    "PalomarOptimalExponent.fracThreshold_le",
+    "PalomarOptimalExponent.fracThreshold_spec",
+    "PalomarOptimalExponent.glock_kuhn_osthus",
+    "PalomarOptimalExponent.steiner_completion"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,0 +1,639 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdfauthor={James Kurz},pdftitle={Fractional Clique Decompositions of Dense Hypergraphs at the Optimal Exponent}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+
+\newcommand{\Kqr}{K_q^{(r)}}
+\newcommand{\Khr}{K_{rq}^{(r)}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\dstar}{\delta^{*}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\setlist[enumerate,1]{label=\textup{(\roman*)},leftmargin=2.4em}
+\emergencystretch=1.5em
+\allowdisplaybreaks
+\raggedbottom
+
+\title[Fractional clique decompositions at the optimal exponent]{Fractional Clique Decompositions of\\ Dense Hypergraphs at the Optimal Exponent}
+\author{James Kurz}
+\address{Independent Researcher}
+\email{james.kurz@gmail.com}
+\urladdr{https://orcid.org/0009-0005-1784-7675}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C65, 05C70; Secondary 05B05, 05C35, 60C05, 68V20}
+\keywords{fractional decomposition, hypergraph, minimum codegree, Steiner system, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We prove that for all integers $q>r\ge2$ and every $n$, every $r$-uniform hypergraph on $n$ vertices with minimum codegree at least $(1-\kappa_r/q^{\,r-1})n$ has a fractional $\Kqr$-decomposition, where
+\[
+\kappa_2=\tfrac1{15},\qquad \kappa_3=\tfrac1{400},\qquad \kappa_r=\frac{(r-1)!}{2r\,(6r)^{r-1}}\quad(r\ge4).
+\]
+This removes the $\varepsilon$ from the exponent $r-1+\varepsilon$ of Delcourt, Lesgourgues and Postle. The exponent $r-1$ is best possible. For $r\ge3$ the known upper and lower bounds on the permitted deficit differ by a factor of order $\log q$. The short proof constructs a random clique whose inclusion probabilities are exactly those of independent sampling, by showing that an alternating partition function is positive. The clique weights can be taken of the optimal order $O_{q,r}(n^{r-q})$ and can realise any nearly constant demands on the edges. The bound extends to every $r$-uniform hypergraph $F$ with $q$ vertices and at least one edge, and yields edge-disjoint copies of $F$ covering all but $o(n^r)$ edges with no divisibility condition. For $r\ge3$, Theorem~1.6 of Henderson and Postle then gives the codegree condition that Glock, K\"uhn and Osthus conjectured to be sufficient for $\Kqr$-decompositions, and completes partial $(n,q,r)$-Steiner systems with at most $C'n/q^{r}$ blocks on each $(r-1)$-set. The matching lower bound in their two-sided conjecture remains open, with the same gap. The fractional theorem, with the constant $(r-1)!/(16(12r)^{r-1})$, is verified in Lean~4 without additional hypotheses.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background}\enlargethispage{3pt}
+
+An \emph{$r$-graph} $G$ is a finite set $V(G)$ of vertices with a set $E(G)$ of $r$-element subsets of $V(G)$, its edges. We write $\Kqr$ for the complete $r$-graph on $q$ vertices, and $\delta_{r-1}(G)$ for the minimum, over all $(r-1)$-subsets $S$ of $V(G)$, of the number of edges containing $S$. If $|V(G)|<r-1$, then $G$ has no edges, and we regard every lower bound on $\delta_{r-1}(G)$ as satisfied. A \emph{$\Kqr$-decomposition} of $G$ is a set of copies of $\Kqr$ in $G$ such that each edge of $G$ lies in exactly one of them. A \emph{fractional $\Kqr$-decomposition} is an assignment of nonnegative weights to the copies of $\Kqr$ in $G$ such that the copies containing any given edge have total weight $1$.
+
+A $\Kqr$-decomposition of the complete $r$-graph on $n$ vertices is an $(n,q,r)$-Steiner system. Keevash~\cite{Keevash} proved in 2014 that these exist whenever $n$ is large and satisfies the obvious divisibility conditions, and Glock, K\"uhn, Lo and Osthus~\cite{GKLO} gave a second proof in 2016. The natural extremal question is how far $G$ may be from complete. An $r$-graph $G$ is \emph{$\Kqr$-divisible} if $\binom{q-i}{r-i}$ divides the number of edges containing $S$, for every set $S$ of $i<r$ vertices. Divisibility is necessary for a decomposition. For triangles in graphs, Nash-Williams~\cite{NashWilliams} conjectured in 1970 that minimum degree $3n/4$ is sufficient when $n$ is large, and Delcourt and Postle~\cite{DP} have recently announced a proof. Glock, K\"uhn and Osthus~\cite[Conjecture 4.4]{GKO} proposed that for fixed $r$ the corresponding threshold for $\Kqr$ is $1-\Theta_r(q^{-(r-1)})$.
+
+The \emph{fractional decomposition threshold} $\dstar(\Kqr)$ is the infimum of the real numbers $c$ such that every $r$-graph $G$ with $\delta_{r-1}(G)\ge c\,|V(G)|$ has a fractional $\Kqr$-decomposition. For graphs, Montgomery~\cite{Montgomery} proved $\dstar(K_q)\le 1-\frac{1}{100q}$ for $q\ge4$, which has the right order in $q$. For $r\ge3$, after work of Yuster~\cite{Yuster} and Dukes~\cite{Dukes}, Barber, K\"uhn, Lo, Montgomery and Osthus~\cite{BKLMO} obtained $1-C_rq^{-(2r-1)}$ in 2017. Delcourt, Lesgourgues and Postle~\cite{DLP} recently improved this to
+\begin{equation}\label{eq:dlp}
+\dstar(\Kqr)\le 1-\frac{C_{r,\varepsilon}}{q^{\,r-1+\varepsilon}}\qquad\text{for every }\varepsilon\in(0,1].
+\end{equation}
+For decompositions themselves, the bound $1-C_rq^{-2r}$ of~\cite{GKLO} stood until Henderson and Postle~\cite{HP} reduced the problem to its fractional version, up to a term $1-c_r/\binom{q}{r-1}$.
+
+\subsection{Results}
+
+Our main result has the exponent $r-1$ exactly, an explicit constant, and no lower bound on $n$.
+
+\begin{theorem}\label{thm:main}
+Let $q>r\ge2$ be integers and let
+\[
+c(r)=\frac{(r-1)!}{16\,(12r)^{r-1}}.
+\]
+Every $r$-graph $G$ on $n$ vertices with $\delta_{r-1}(G)\ge\bigl(1-c(r)\,q^{-(r-1)}\bigr)n$ has a fractional $\Kqr$-decomposition. Consequently
+\[
+\dstar(\Kqr)\le 1-\frac{c(r)}{q^{\,r-1}} .
+\]
+\end{theorem}
+
+For example $c(2)=1/384$ and $c(3)=1/10368$. This constant is chosen to keep the proof short, and Section~\ref{sec:ext} replaces it by a larger one. For $r=2$ the theorem recovers the order in $q$ obtained by Montgomery. The new cases are $r\ge3$.
+
+The exponent cannot be lowered. As observed in~\cite{GKLO} (see also~\cite[Section 4.1]{GKO}), a construction of Kostochka, Mubayi and Verstra\"ete~\cite{KMV}, itself a blow-up of one of R\"odl and \v{S}inajov\'a~\cite{RS}, can be adapted to give, for fixed $r\ge 3$, infinitely many $\Kqr$-free $r$-graphs $G$ with $\delta_{r-1}(G)\ge\bigl(1-O_r(\log q/q^{\,r-1})\bigr)|V(G)|$. A $\Kqr$-free $r$-graph with an edge has no fractional $\Kqr$-decomposition, so
+\begin{equation}\label{eq:lower}
+1-O_r\Bigl(\frac{\log q}{q^{\,r-1}}\Bigr)\le\dstar(\Kqr)\le1-\frac{c(r)}{q^{\,r-1}} .
+\end{equation}
+Lo and Zhao~\cite{LZ} showed that $\Kqr$-free $r$-graphs cannot have asymptotically larger codegree, up to the constant in $O_r(\cdot)$. So removing the logarithm would need examples of a different kind. For $r=2$, balanced complete $(q-1)$-partite graphs give the lower bound $1-\frac1{q-1}$. Stronger lower bounds are known, namely $1-\frac1{q+1}$ by a construction of Gustavsson (see~\cite{DLP}), and $1-\frac1{c(q+1)}$ with some $c=c(q)>1$ for every $q\ge4$ by Delcourt, Henderson, Lesgourgues and Postle~\cite{DHLP}.
+
+Together with the theorem of Henderson and Postle, stated below as Theorem~\ref{thm:HP}, we obtain the corresponding result for decompositions.
+
+\begin{theorem}\label{thm:gko}
+For every $r\ge3$ there is $C=C(r)>0$ such that the following holds for every $q>r$ and all sufficiently large $n$. Every $\Kqr$-divisible $r$-graph $G$ on $n$ vertices with $\delta_{r-1}(G)\ge(1-Cq^{-(r-1)})n$ has a $\Kqr$-decomposition.
+\end{theorem}
+
+This is the hypergraph Nash-Williams conjecture in the form given in~\cite[Conjecture 1.1]{DLP}, and it is the upper bound on the threshold in~\cite[Conjecture 4.4]{GKO}. The latter also predicts a lower bound of the same order. That half remains open for $r\ge3$. The construction behind~\eqref{eq:lower} loses a factor $\log q$, and its examples need not be divisible.
+
+\begin{corollary}\label{cor:steiner}
+For every $r\ge3$ there is $C'=C'(r)>0$ such that the following holds for every $q>r$ and all sufficiently large $n$ for which $\binom{q-i}{r-i}$ divides $\binom{n-i}{r-i}$ for each $0\le i<r$. Every partial $(n,q,r)$-Steiner system in which each $(r-1)$-set of points lies in at most $C'n/q^{r}$ blocks extends to an $(n,q,r)$-Steiner system.
+\end{corollary}
+
+Here a partial $(n,q,r)$-Steiner system is a set of $q$-subsets (blocks) of an $n$-set such that each $r$-subset lies in at most one block.
+
+\subsection{Sharper constants and extensions}
+
+Section~\ref{sec:ext} takes the method further. Keeping track of signs in the key lemma gives Theorem~\ref{thm:main} with $c(r)$ replaced by
+\begin{equation}\label{eq:kappa}
+\kappa_2=\frac1{15},\qquad\kappa_3=\frac1{400},\qquad\kappa_r=\frac{(r-1)!}{2r\,(6r)^{r-1}}\quad(r\ge4).
+\end{equation}
+These are larger than $c(r)$ by the factors $25.6$, $25.92$ and $2^{r+2}/r$. For graphs, the bound $\dstar(K_q)\le1-\frac1{15q}$ allows $\frac{20}{3}$ times the deficit in Montgomery's theorem. Stronger bounds are known for the smallest cliques, namely $\dstar(K_3)\le\frac34$ from the recent work of Delcourt and Postle~\cite{DP} and $\dstar(K_4)\le\frac{31}{33}$ from Zhang and Ge~\cite{ZG}.
+
+Under the same codegree condition we also obtain the following, all with short proofs.
+\begin{itemize}[leftmargin=1.6em]
+\item Every clique weight can be taken to be $O_{q,r}(n^{r-q})$, which is the optimal order, and the edge loads can be prescribed anywhere in a short interval below $1$ (Theorem~\ref{thm:sharp}).
+\item Cliques can be replaced by an arbitrary $r$-graph $F$ with $q$ vertices and at least one edge (Corollary~\ref{cor:F}).
+\item There are edge-disjoint copies of $F$ covering all but $o(n^r)$ edges, with no divisibility condition (Corollary~\ref{cor:approx}).
+\item For $r\ge3$, Theorem~\ref{thm:gko} takes a resilience form, with constants given in terms of $\kappa_r$ and the constant $c_1$ of Theorem~\ref{thm:HP}, and applies to designs with $\lambda$ layers (Corollary~\ref{cor:resil}).
+\end{itemize}
+Finally, Proposition~\ref{prop:lower} shows that for $1\le d<r-1$ no condition of the form $\delta_d(G)\ge(1-c)\binom{n-d}{r-d}$ with fixed $c>0$ is sufficient, however small $c$ is. Here $\delta_d(G)$ is the minimum number of edges containing a given $d$-set.
+
+\subsection{Overview of the proof}
+
+Suppose we could choose a random set $X\subseteq V(G)$ that always spans a clique and contains each edge of $G$ with the same probability. If $X$ always had at least $q$ vertices, then distributing the suitably scaled mass of each outcome over its $q$-subsets would give a fractional decomposition. This idea appears in~\cite{DLP}. Their Lemma~3.1 provides such a law when a single edge is missing from the complete $r$-graph: every proper subset $T$ of the missing edge is included with probability exactly $p^{|T|}$, as if the vertices were chosen independently, while the missing edge is never included. Independent copies of this law handle a matching of missing edges. A general $G$ is reduced to a bounded number of matchings by first sampling $O_{r,\varepsilon}(q)$ vertices. Their analysis needs the sample to have bounded missing degree with high probability, and for this the density of missing edges has to be slightly below $q^{-(r-1)}$. This is the source of the $\varepsilon$ in~\eqref{eq:dlp}.
+
+We construct the law for all missing edges of $G$ at once. Take $N=12rq$ disjoint copies of $V(G)$, called parts, and look for a random partial transversal $X$ of the parts, with at most one vertex in each part. Call a partial transversal \emph{clean} if its vertices project to distinct vertices of $G$ that span a clique. We ask that
+\begin{equation}\label{eq:target}
+\Prob(X\supseteq T)=p^{|T|}\ \text{ for every clean }T,\qquad \Prob(X\supseteq T)=0\ \text{ for every other }T,
+\end{equation}
+where $p=\frac{1}{4n}$. Inclusion--exclusion determines the only candidate. The mass of $S$ must be $p^{|S|}Z(S)$, where
+\[
+Z(S)=\sum_{T}(-p)^{|T|}
+\]
+runs over the partial transversals $T$ in the parts missed by $S$ for which $S\cup T$ is clean. Everything therefore rests on the positivity of these alternating sums.
+
+Sums of this kind are independence polynomials of hypergraphs at negative activity. Their positivity and nonvanishing are the subject of Shearer's theorem and its descendants~\cite{Shearer,ScottSokal,GMPST,BencsBuys,Neumann}. We give a direct induction on the number of available parts, Lemma~\ref{lem:key}. It shows more than positivity. If the set of available parts is held fixed, then adding to $S$ a vertex $v$ from another part changes the sum by only a small relative amount, as long as $S\cup\{v\}$ is clean. The induction removes the constraints through $v$ one at a time, so it must apply to every subfamily of the constraints. This is why the smallness hypothesis~\eqref{eq:H} below refers to all partial transversals $M$ and not only to clean ones.
+
+The quantity that has to be small is $\gamma\binom{N-1}{r-1}$, where $\gamma n$ bounds the codegree deficit. Since $N$ is linear in $q$, this is where $q^{r-1}$ enters, with no loss. The near-insensitivity to $v$ also shows that $|X|$ is at least $rq$ outside an event of probability at most $1/\binom{rq}{r}$, even after conditioning on a given clean $r$-set. This error is exactly what the fixing lemma of~\cite{DLP}, reproved below as Lemma~\ref{lem:fix}, can absorb.
+
+\subsection{Organisation}
+Section~\ref{sec:key} proves the key lemma and Section~\ref{sec:law} constructs $X$. Section~\ref{sec:host} applies this to dense $r$-graphs and proves Theorem~\ref{thm:main}, Theorem~\ref{thm:gko} and Corollary~\ref{cor:steiner}. These sections are self-contained, apart from the use of Theorem~\ref{thm:HP} in the last two results. Section~\ref{sec:ext} contains the sharper constants and the extensions, and Section~\ref{sec:lean} describes the formal verification.
+
+\section{The clean partition function}\label{sec:key}
+
+Let $V_1,\dots,V_N$ be disjoint sets of size $n\ge1$, called \emph{parts}. A \emph{partial transversal} is a set of vertices with at most one vertex in each part. Its \emph{support} $\supp(T)$ is the set of indices $i$ with $T\cap V_i\neq\emptyset$. For a vertex $v$ we write $M+v$ for $M\cup\{v\}$, and for an index $i$ we write $U-i$ for $U\setminus\{i\}$.
+
+Let $\cF$ be a family of partial transversals, each with at least two vertices. We call its members \emph{forbidden}. A partial transversal is \emph{$\cF$-clean} if it contains no member of $\cF$. Fix $\theta\in[0,\frac14]$ and put $p=\theta/n$. For a partial transversal $M$ and a set $U\subseteq[N]\setminus\supp(M)$ let
+\begin{equation}\label{eq:Z}
+Z_{\cF}(M,U)=\sum_{\substack{T:\ \supp(T)\subseteq U\\ M\cup T\text{ is $\cF$-clean}}}(-p)^{|T|},
+\end{equation}
+where $T$ runs over partial transversals. Thus $Z_{\cF}(M,U)=0$ if $M$ is not $\cF$-clean, and $Z_{\cF}(M,\emptyset)=1$ if it is.
+
+For $\varepsilon\ge0$ we say that $\cF$ satisfies $H(\varepsilon)$ if, for every partial transversal $M$, clean or not, and every vertex $v$ whose part is not in $\supp(M)$,
+\begin{equation}\label{eq:H}
+\sum_{e}\, n^{-|e\setminus(M+v)|}\le\varepsilon,
+\end{equation}
+where $e$ runs over the members of $\cF$ such that $v\in e$, $M\cup e$ is a partial transversal, and $e\not\subseteq M+v$. If $\cF$ satisfies $H(\varepsilon)$, then so does every subfamily of $\cF$.
+
+\begin{lemma}\label{lem:key}
+Suppose that $\cF$ satisfies $H(\varepsilon)$ with $\varepsilon\le\frac12$. Let $\cF'\subseteq\cF$, let $M$ be an $\cF'$-clean partial transversal, let $U\subseteq[N]\setminus\supp(M)$, and write $Z=Z_{\cF'}$. Then
+\begin{enumerate}
+\item\label{k1} $Z(M,U)>0$, and $Z(M,U-i)\le2Z(M,U)$ for every $i\in U$.
+\end{enumerate}
+Moreover, for every vertex $v$ whose part is not in $U\cup\supp(M)$,
+\begin{enumerate}[resume]
+\item\label{k2} $0\le Z(M+v,U)\le 2Z(M,U)$, and
+\item\label{k3} if $M+v$ is $\cF'$-clean, then $|Z(M+v,U)-Z(M,U)|\le2\varepsilon Z(M,U)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use induction on $|U|$, proving the statement for all $\cF'$, $M$ and $v$ simultaneously. If $U=\emptyset$, then $Z(M,U)=1$, and $Z(M+v,U)$ is $1$ or $0$ according to whether $M+v$ is $\cF'$-clean. Let $|U|\ge1$ and suppose that the lemma holds for all smaller sets. For the set $U$ itself we prove~\ref{k1} first, then~\ref{k3}, then~\ref{k2}. The first two use only smaller sets, and the last uses~\ref{k1} and~\ref{k3} for $U$, so there is no circularity.
+
+\emph{Proof of~\ref{k1}.} Let $i\in U$. Splitting the sum~\eqref{eq:Z} according to the vertex of $T$ in $V_i$, if any, gives
+\begin{equation}\label{eq:peel}
+Z(M,U)=Z(M,U-i)-p\sum_{w\in V_i}Z(M+w,U-i).
+\end{equation}
+By~\ref{k2} for $U-i$, each of the $n$ summands lies between $0$ and $2Z(M,U-i)$. Since $pn=\theta\le\frac14$, we get $Z(M,U)\ge(1-2\theta)Z(M,U-i)\ge\frac12Z(M,U-i)$, which is positive by~\ref{k1} for $U-i$. Iterating, and using~\ref{k1} for smaller sets, we obtain
+\begin{equation}\label{eq:restore}
+Z(M,U\setminus W)\le2^{|W|}Z(M,U)\qquad\text{for every }W\subseteq U.
+\end{equation}
+
+\emph{Proof of~\ref{k3}.} Suppose that $M+v$ is $\cF'$-clean. Let $\cF^0$ be the set of members of $\cF'$ that do not contain $v$. If $\cF^0\subseteq\mathcal{B}\subseteq\cF'$ and $U^*\subseteq U$, then
+\begin{equation}\label{eq:star}
+Z_{\mathcal{B}}(M,U^*)=Z_{\cF'}(M,U^*),\qquad Z_{\cF^0}(M+v,U^*)=Z_{\cF^0}(M,U^*).
+\end{equation}
+For the first identity, no set $M\cup T$ with $\supp(T)\subseteq U^*$ contains $v$, so constraints through $v$ have no effect. The second holds because no member of $\cF^0$ contains $v$.
+
+Let $e_1,\dots,e_k$ be the members $e$ of $\cF'$ containing $v$ for which $M\cup e$ is a partial transversal and $\supp(e\setminus(M+v))\subseteq U$. Put $f_j=e_j\setminus(M+v)$, which is nonempty since $M+v$ is $\cF'$-clean. A member of $\cF'$ through $v$ that is not in this list is contained in no set $(M+v)\cup T$ with $T$ a partial transversal supported in $U$. So, writing $\cF^j=\cF^0\cup\{e_1,\dots,e_j\}$, we have
+\begin{equation}\label{eq:ends}
+Z_{\cF^0}(M+v,U)=Z(M,U)\quad\text{and}\quad Z_{\cF^k}(M+v,U)=Z(M+v,U).
+\end{equation}
+Fix $j$ and let $\mathcal{B}=\cF^{j-1}$, $f=f_j$, $s=|f|\ge1$ and $U'=U\setminus\supp(f)$. Adding $e_j$ to $\mathcal{B}$ removes from~\eqref{eq:Z} exactly the terms with $T\supseteq f$. Writing such a $T$ as $f\cup T'$ with $\supp(T')\subseteq U'$ gives
+\begin{equation}\label{eq:step}
+Z_{\mathcal{B}}(M+v,U)-Z_{\cF^j}(M+v,U)=(-p)^{s}\,Z_{\mathcal{B}}\bigl((M+v)\cup f,\,U'\bigr).
+\end{equation}
+Since $|U'|<|U|$, the lemma holds for $U'$ and every subfamily of $\cF$. Adding the vertices of $f$ to $M+v$ one at a time and using~\ref{k2}, then~\ref{k2} once more for $v$, then~\eqref{eq:star} and~\eqref{eq:restore}, we find
+\begin{align*}
+0\le Z_{\mathcal{B}}\bigl((M+v)\cup f,U'\bigr)
+&\le2^{s}Z_{\mathcal{B}}(M+v,U')\le2^{s+1}Z_{\mathcal{B}}(M,U')\\
+&=2^{s+1}Z(M,U')\le2^{2s+1}Z(M,U).
+\end{align*}
+If one of the sets met on the way is not $\mathcal{B}$-clean, then neither is $(M+v)\cup f$, and the first quantity is $0$. Hence the right-hand side of~\eqref{eq:step} has absolute value at most
+\[
+2\,(4p)^{s}Z(M,U)=2\,(4\theta)^{s}n^{-s}Z(M,U)\le2\,n^{-|e_j\setminus(M+v)|}Z(M,U).
+\]
+Summing over $j$ and using~\eqref{eq:ends} and~\eqref{eq:H} gives~\ref{k3}.
+
+\emph{Proof of~\ref{k2}.} If $M+v$ is not $\cF'$-clean, then $Z(M+v,U)=0$. Otherwise~\ref{k1}, applied to $M+v$ and the same $U$, shows that $Z(M+v,U)>0$, and~\ref{k3} gives $Z(M+v,U)\le(1+2\varepsilon)Z(M,U)\le2Z(M,U)$.
+\end{proof}
+
+\section{The random clean transversal}\label{sec:law}
+
+We keep the notation of Section~\ref{sec:key} and write \emph{clean} for $\cF$-clean.
+
+\begin{lemma}\label{lem:law}
+Suppose that $\cF$ satisfies $H(\frac12)$. There is a random partial transversal $X$ such that, for every partial transversal $T$,
+\[
+\Prob(X\supseteq T)=\begin{cases}p^{|T|}&\text{if $T$ is clean,}\\0&\text{otherwise.}\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+For a partial transversal $S$ let $\nu(S)=p^{|S|}Z_{\cF}(S,[N]\setminus\supp(S))$. This is $0$ if $S$ is not clean, and it is nonnegative by Lemma~\ref{lem:key}\ref{k1} if $S$ is clean. By~\eqref{eq:Z},
+\[
+\nu(S)=\sum_{R\supseteq S,\ R\text{ clean}}p^{|R|}(-1)^{|R\setminus S|}.
+\]
+Hence, for every partial transversal $T$,
+\[
+\sum_{S\supseteq T}\nu(S)=\sum_{R\supseteq T,\ R\text{ clean}}p^{|R|}\sum_{T\subseteq S\subseteq R}(-1)^{|R\setminus S|}.
+\]
+The inner sum is $1$ if $R=T$ and $0$ otherwise. So the total is $p^{|T|}$ if $T$ is clean and $0$ if not. Taking $T=\emptyset$ shows that $\nu$ has total mass $1$, and we let $X$ have law $\nu$.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+Suppose that $\cF$ satisfies $H(\varepsilon)$ with $\varepsilon\le\frac12$, and that $\theta>0$. Let $g$ be a clean partial transversal with $|g|=r$, and let $0\le\rho\le1$ be such that, for every $i\notin\supp(g)$, at most $\rho n$ vertices $w\in V_i$ have the property that $g+w$ is not clean. Then, for every $z\in(0,1)$ and every integer $h\ge1$,
+\[
+\Prob\bigl(|X|<h\,\big|\,X\supseteq g\bigr)\le z^{\,r-h+1}\exp\bigl(-\theta(1-z)(1-\rho)(1-2\varepsilon)(N-r)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For $S\supseteq g$ the binomial theorem gives $z^{|S|}=z^{r}\sum_{g\subseteq T\subseteq S}(z-1)^{|T\setminus g|}$. By Lemma~\ref{lem:law},
+\[
+\Exp\bigl[z^{|X|}\mathbf 1_{X\supseteq g}\bigr]=z^{r}\sum_{T\supseteq g,\ T\text{ clean}}(z-1)^{|T\setminus g|}p^{|T|}=z^{r}p^{r}\,Z'(g,[N]\setminus\supp(g)),
+\]
+where $Z'$ denotes $Z_{\cF}$ with $\theta$ replaced by $\theta'=(1-z)\theta\in(0,\frac14]$. Lemma~\ref{lem:key} applies to $Z'$, since $H(\varepsilon)$ does not involve $\theta$. Let $U\subseteq[N]\setminus\supp(g)$ and $i\in U$. In~\eqref{eq:peel} with $M=g$, at least $(1-\rho)n$ of the vertices $w$ have $g+w$ clean, and for these Lemma~\ref{lem:key}\ref{k3} gives $Z'(g+w,U-i)\ge(1-2\varepsilon)Z'(g,U-i)$. The other summands are $0$. Therefore
+\[
+Z'(g,U)\le\bigl(1-\theta'(1-\rho)(1-2\varepsilon)\bigr)Z'(g,U-i)\le\exp\bigl(-\theta'(1-\rho)(1-2\varepsilon)\bigr)Z'(g,U-i).
+\]
+Removing the $N-r$ parts outside $\supp(g)$ one at a time bounds $Z'(g,[N]\setminus\supp(g))$ by the exponential factor in the lemma. Finally $\Prob(X\supseteq g)=p^{r}$, and $z^{|X|}\ge z^{h-1}$ whenever $|X|<h$.
+\end{proof}
+
+\section{Dense hypergraphs}\label{sec:host}
+
+\subsection{The fixing lemma}
+
+The next lemma is Corollary~2.6 of~\cite{DLP}. We include a proof for completeness. The \emph{load} of an edge under a weighting of cliques is the total weight of the cliques that contain it.
+
+\begin{lemma}[Delcourt, Lesgourgues and Postle~\cite{DLP}]\label{lem:fix}
+Let $q>r\ge2$ and $\eta=\binom{rq}{r}^{-1}$. If the copies of $\Khr$ in an $r$-graph $G$ carry nonnegative weights under which every edge of $G$ has load in $[1-\eta,1]$, then $G$ has a fractional $\Kqr$-decomposition.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be a complete $r$-graph on $rq$ vertices.
+
+\emph{Step 1: for every edge $f$ of $K$, the $r$-graph $K-f$ has a fractional $\Kqr$-decomposition.} We look for weights $w_0,\dots,w_{r-1}\ge0$ such that giving weight $w_i$ to each $q$-set $Q$ with $|Q\cap f|=i$ is a fractional decomposition. An edge that meets $f$ in $t\le r-1$ vertices has load $\sum_{i=t}^{r-1}a_{t,i}w_i$, where
+\[
+a_{t,i}=\binom{r-t}{i-t}\binom{rq-2r+t}{\,q-r-i+t\,}.
+\]
+Here a binomial coefficient with a negative lower entry is $0$. We solve $\sum_{i\ge t}a_{t,i}w_i=1$ successively for $t=r-1,\dots,0$. The diagonal entry $a_{t,t}=\binom{rq-2r+t}{q-r}$ is positive. For $t<i\le r-1$ we have $a_{t,i}\le a_{t+1,i}$. Indeed, if $a_{t+1,i}=0$ then $a_{t,i}=0$, and otherwise
+\[
+\frac{a_{t,i}}{a_{t+1,i}}=\frac{r-t}{i-t}\cdot\frac{q-r-i+t+1}{rq-2r+t+1}\le\frac{r(q-r)}{rq-2r}\le1 .
+\]
+So the equation for $t+1$ gives $\sum_{i>t}a_{t,i}w_i\le\sum_{i>t}a_{t+1,i}w_i=1$, and the equation for $t$ has a solution $w_t\ge0$. For $t=r-1$ the sum over $i>t$ is empty.
+
+\emph{Step 2: for every $\varphi\colon E(K)\to[1-\eta,1]$ there are nonnegative weights on the $q$-subsets of $V(K)$ under which each edge $g$ has load $\varphi(g)$.} Let $\lambda_f=(\varphi(f)-1+\eta)/\eta\in[0,1]$. Giving weight $1/\binom{rq-r}{q-r}$ to every $q$-subset of $V(K)$ is a fractional $\Kqr$-decomposition of $K$, because each edge lies in exactly $\binom{rq-r}{q-r}$ such subsets. For each edge $f$, combine this uniform decomposition, with coefficient $\lambda_f$, and the decomposition of $K-f$ from Step~1, with coefficient $1-\lambda_f$. Under this combination every edge $g\ne f$ has load $1$, and $f$ has load $\lambda_f$. Averaging over all $\binom{rq}{r}=1/\eta$ edges $f$ of $K$ gives $g$ the load $1-\eta+\eta\lambda_g=\varphi(g)$.
+
+\emph{Step 3.} Let $\ell(g)\in[1-\eta,1]$ be the load of the edge $g$ of $G$ under the given weights. Note that $\eta<1$. For each copy $K$ of $\Khr$ in $G$, apply Step~2 with $\varphi(g)=(1-\eta)/\ell(g)\in[1-\eta,1]$, and multiply the resulting weights by the weight of $K$. Summing over $K$ gives nonnegative weights on the copies of $\Kqr$ in $G$ under which each edge $g$ has load $\ell(g)\varphi(g)=1-\eta$. Dividing by $1-\eta$ completes the proof.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+Let $N=12rq$. We prove the theorem under the weaker assumption that $\delta_{r-1}(G)\ge(1-\gamma)n$ with
+\begin{equation}\label{eq:gamma}
+0<\gamma\le\frac{1}{16\binom{N-1}{r-1}} .
+\end{equation}
+This allows $\gamma=c(r)q^{-(r-1)}$, because $\binom{N-1}{r-1}\le(12rq)^{r-1}/(r-1)!$. If $n<r-1$, then $G$ has no edges and there is nothing to prove, so let $n\ge r-1$. Every $(r-1)$-set lies in at most $n-r+1$ edges, so the assumption forces $\gamma n\ge r-1$. More precisely, for distinct $x_1,\dots,x_{r-1}\in V(G)$,
+\begin{equation}\label{eq:nonnbr}
+\text{at most }\gamma n-(r-1)\text{ vertices }y\notin\{x_1,\dots,x_{r-1}\}\text{ satisfy }\{x_1,\dots,x_{r-1},y\}\notin E(G).
+\end{equation}
+In particular, the codegree condition can hold with $n\ge r-1$ only if $n\ge(r-1)/\gamma\ge16(r-1)\binom{N-1}{r-1}\ge16(N-1)>rq$, so $G$ has room for copies of $\Khr$.
+
+\emph{The forbidden family.} Let each of $V_1,\dots,V_N$ be a copy of $V(G)$, and let $\pi$ be the projection of $V_1\cup\dots\cup V_N$ to $V(G)$. Let $\cF$ consist of
+\begin{enumerate}
+\item[(F1)] all pairs of vertices in different parts with the same projection, and
+\item[(F2)] all partial transversals of size $r$ whose projections are $r$ distinct vertices that do not form an edge of $G$.
+\end{enumerate}
+Then $\pi$ is injective on every clean partial transversal $S$, and every $r$-subset of $\pi(S)$ is an edge of $G$.
+
+\emph{$\cF$ satisfies $H(\frac1{16})$.} Fix $M$ and $v$ as in~\eqref{eq:H}, and consider first the sets $e$ of type (F2). Let $J$ be the set of parts met by $e\setminus\{v\}$, so that $|J|=r-1$. Since $M\cup e$ is a partial transversal, $e$ agrees with $M$ in every part of $J\cap\supp(M)$. As $e\not\subseteq M+v$, the set $J\setminus\supp(M)$ is nonempty. Let $s$ be its size, and let $j$ be one of its elements. Given $J$, there are at most $n^{s-1}$ ways to choose the vertices of $e$ in the parts other than $j$. Given these $r-1$ vertices, including $v$, their projections are distinct, and by~\eqref{eq:nonnbr} there are at most $\gamma n-(r-1)$ choices for the vertex in part $j$. Each such $e$ has weight $n^{-s}$ in~\eqref{eq:H}. So each $J$ contributes at most $\gamma-(r-1)/n$, and there are at most $\binom{N-1}{r-1}$ sets $J$. A set of type (F1) in~\eqref{eq:H} has the form $\{v,v'\}$ with $v'$ the copy of $v$ in another part, and it has weight $1/n$. There are at most $N-1$ of these. Altogether, the sum in~\eqref{eq:H} is at most
+\[
+\gamma\binom{N-1}{r-1}-\frac{r-1}{n}\binom{N-1}{r-1}+\frac{N-1}{n}\le\gamma\binom{N-1}{r-1}\le\frac1{16},
+\]
+since $(r-1)\binom{N-1}{r-1}=(N-1)\binom{N-2}{r-2}\ge N-1$.
+
+\emph{Lifts of edges.} A \emph{lift} of an edge $x$ of $G$ is a partial transversal $g$ of size $r$ with $\pi(g)=x$. Every lift is clean, and $x$ has exactly $(N)_r=N(N-1)\cdots(N-r+1)$ lifts. Let $g$ be a lift of $x$ and let $w$ be a vertex in a part outside $\supp(g)$ such that $g+w$ is not clean. Then either $\pi(w)\in x$, or $\pi(w)\notin x$ and $\pi(w)$ together with one of the $r$ subsets of $x$ of size $r-1$ forms a set outside $E(G)$. By~\eqref{eq:nonnbr}, in each part there are at most $r+r(\gamma n-(r-1))\le r\gamma n$ such $w$. Moreover $r\gamma\le\frac{1}{16}$, because $\binom{N-1}{r-1}\ge\binom{r}{r-1}=r$. So Lemma~\ref{lem:tail} applies to $g$ with $\rho=\varepsilon=\frac1{16}$.
+
+\emph{The size of $X$.} Let $\theta=\frac14$ and let $X$ be the random partial transversal of Lemma~\ref{lem:law}. We claim that, for every lift $g$ of an edge,
+\begin{equation}\label{eq:size}
+\Prob\bigl(|X|<rq\,\big|\,X\supseteq g\bigr)\le\binom{rq}{r}^{-1}.
+\end{equation}
+Apply Lemma~\ref{lem:tail} with $z=1/\ee$ and $h=rq$. Since $\frac14\bigl(1-\frac1\ee\bigr)\cdot\frac{15}{16}\cdot\frac78>0.1296$ and $N-r\ge11rq$, the left-hand side of~\eqref{eq:size} is at most
+\[
+\exp\bigl(rq-1-r-0.1296\cdot11rq\bigr)\le\exp(-r-0.42\,rq)\le\exp\Bigl(-r-\frac{rq}{\ee}\Bigr).
+\]
+(Here $\alpha=\frac14(1-\frac1\ee)\cdot\frac{15}{16}\cdot\frac78$ satisfies $\alpha>\frac{1296}{10000}$. The first inequality uses $0.1296\cdot11-1=0.4256\ge0.42$, and the second uses $\ee>\frac{50}{21}$, that is, $0.42>\frac1\ee$.) On the other hand $r^r/r!\le\ee^r$ and $q\le\ee^{q/\ee}$, so $\binom{rq}{r}\le\frac{(rq)^r}{r!}\le\ee^{r}q^{r}\le\exp\bigl(r+\frac{rq}{\ee}\bigr)$. This proves~\eqref{eq:size}.
+
+\emph{Weights on large cliques.} Let $\nu$ be the law of $X$ and put $h=rq$. For each set $Q$ of $h$ vertices that spans a clique in $G$, let
+\[
+\Phi(Q)=\frac{1}{(N)_r\,p^{r}}\sum_{S}\nu(S)\binom{|S|-r}{h-r}^{-1},
+\]
+where $S$ runs over the clean partial transversals with $|S|\ge h$ and $\pi(S)\supseteq Q$. Fix an edge $x$ of $G$. For a clean $S$ with $|S|\ge h$ and $\pi(S)\supseteq x$, there are exactly $\binom{|S|-r}{h-r}$ sets $Q$ of size $h$ with $x\subseteq Q\subseteq\pi(S)$, and all of them span cliques. Also, such an $S$ contains exactly one lift of $x$, because $\pi$ is injective on $S$. So the load of $x$ under $\Phi$ is
+\[
+\sum_{Q\supseteq x}\Phi(Q)=\frac{1}{(N)_r\,p^{r}}\sum_{g\text{ a lift of }x}\Prob\bigl(X\supseteq g,\ |X|\ge h\bigr)
+=\frac{1}{(N)_r}\sum_{g\text{ a lift of }x}\Prob\bigl(|X|\ge h\,\big|\,X\supseteq g\bigr).
+\]
+By~\eqref{eq:size} this lies in $\bigl[1-\binom{rq}{r}^{-1},1\bigr]$. Lemma~\ref{lem:fix} now gives a fractional $\Kqr$-decomposition of $G$. The bound on $\dstar(\Kqr)$ follows from the definition.\qed
+
+\subsection{Decompositions and Steiner systems}
+
+\begin{theorem}[Henderson and Postle~{\cite[Theorem 1.6]{HP}}]\label{thm:HP}
+For every $r\ge3$ there is $c_1=c_1(r)>0$ such that the following holds for every $q>r$ and every $\xi>0$. Every sufficiently large $\Kqr$-divisible $r$-graph $G$ on $n$ vertices with
+\[
+\delta_{r-1}(G)\ge\max\Bigl\{\dstar(\Kqr)+\xi,\ 1-\frac{c_1}{\binom{q}{r-1}}\Bigr\}\cdot n
+\]
+has a $\Kqr$-decomposition.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gko}]
+Let $C=\min\{c(r)/2,\,c_1\}$ and, for given $q$, let $\xi=\frac{c(r)}{2q^{r-1}}$. By Theorem~\ref{thm:main}, $\dstar(\Kqr)+\xi\le1-\frac{c(r)}{2q^{r-1}}\le1-Cq^{-(r-1)}$. Since $\binom{q}{r-1}\le q^{r-1}$, also $1-c_1/\binom{q}{r-1}\le1-Cq^{-(r-1)}$. The result follows from Theorem~\ref{thm:HP}. Note that $C$ depends only on $r$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:steiner}]
+Let $C$ be the constant of Theorem~\ref{thm:gko} and let $C'=C/2$. Let $G$ be the $r$-graph of all $r$-sets of points that lie in no block of the given partial system. Let $S$ be a set of $i<r$ points. Each block containing $S$ covers exactly $\binom{q-i}{r-i}$ of the $r$-sets containing $S$, and different blocks cover different $r$-sets. So the number of edges of $G$ containing $S$ is $\binom{n-i}{r-i}$ minus a multiple of $\binom{q-i}{r-i}$, and $G$ is $\Kqr$-divisible. For $i=r-1$ this gives
+\[
+\delta_{r-1}(G)\ge n-(r-1)-(q-r+1)\frac{C'n}{q^{r}}\ge n-(r-1)-\frac{Cn}{2q^{r-1}}\ge\Bigl(1-\frac{C}{q^{r-1}}\Bigr)n
+\]
+for all large $n$. By Theorem~\ref{thm:gko}, $G$ has a $\Kqr$-decomposition. Its cliques, together with the given blocks, form an $(n,q,r)$-Steiner system.
+\end{proof}
+
+\section{Extensions and sharper constants}\label{sec:ext}
+
+Nothing in the preceding sections depends on this one. We write $\kappa_r$ for the constants in~\eqref{eq:kappa}, and as before $\eta=\binom{rq}{r}^{-1}$.
+
+\subsection{A signed form of the key lemma}
+
+The proof of Lemma~\ref{lem:key} bounds every change in the partition function by its absolute value. The changes have known signs, and this can be used. For $t\ge0$ let
+\[
+T(t)=\max\{t^s:1\le s\le r-1,\ s\text{ odd}\},\qquad
+V(t)=\max\{t^s:1\le s\le r-1,\ s\text{ even}\},
+\]
+with $V(t)=0$ if $r=2$. The assumptions $\theta\le\frac14$ and $\varepsilon\le\frac12$ of Lemma~\ref{lem:key} are no longer needed.
+
+\begin{lemma}\label{lem:signed}
+Suppose that $\cF$ satisfies $H(\varepsilon)$ and that every member of $\cF$ has at most $r$ vertices. Let $t>0$ satisfy $\varepsilon T(t)<1$, and put
+\[
+\beta=\frac1{1-\varepsilon T(t)},\qquad \theta_t=\frac{t}{\beta(1+t)}.
+\]
+Let $0\le\theta\le\theta_t$, let $p=\theta/n$ in~\eqref{eq:Z}, and put $u=\beta\theta/(1-\beta\theta)$. With $\cF'$, $M$, $U$ and $Z=Z_{\cF'}$ as in Lemma~\ref{lem:key},
+\begin{enumerate}
+\item\label{s1} $Z(M,U)>0$, and $(1-\beta\theta)\,Z(M,U-i)\le Z(M,U)$ for every $i\in U$.
+\end{enumerate}
+Moreover, for every vertex $v$ whose part is not in $U\cup\supp(M)$,
+\begin{enumerate}[resume]
+\item\label{s2} $0\le Z(M+v,U)\le\beta Z(M,U)$, and
+\item\label{s3} if $M+v$ is $\cF'$-clean, then $(1-\beta\varepsilon V(u))Z(M,U)\le Z(M+v,U)\le(1+\beta\varepsilon T(u))Z(M,U)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\beta\theta\le t/(1+t)<1$, we have $0\le u\le t$. We follow the proof of Lemma~\ref{lem:key}, with the same induction and the same order of proof. The case $U=\emptyset$ is clear, since $\beta\ge1$.
+
+For~\ref{s1}, the peeling identity~\eqref{eq:peel} and~\ref{s2} for $U-i$ give $Z(M,U)\ge(1-\beta\theta)Z(M,U-i)>0$. Iterating, $Z(M,U\setminus W)\le(1-\beta\theta)^{-|W|}Z(M,U)$ for $W\subseteq U$.
+
+For~\ref{s3}, consider the step~\eqref{eq:step} that adds $e_j$, with $f=e_j\setminus(M+v)$ and $s=|f|$. Since $v\in e_j$ and $|e_j|\le r$, we have $1\le s\le r-1$. As before, but with the factor $\beta$ from~\ref{s2} in place of $2$,
+\[
+0\le Z_{\mathcal B}\bigl((M+v)\cup f,U'\bigr)\le\beta^{s+1}Z(M,U')\le\beta^{s+1}(1-\beta\theta)^{-s}Z(M,U).
+\]
+Since $p^s\beta^{s}(1-\beta\theta)^{-s}=u^sn^{-s}$, adding $e_j$ changes the partition function by an amount that has the sign of $(-1)^{s+1}$, or is zero, and has absolute value at most $\beta u^s n^{-s}Z(M,U)$. So the total increase comes from odd $s$ and is at most $\beta T(u)\varepsilon Z(M,U)$ by~\eqref{eq:H}. The total decrease comes from even $s$ and is at most $\beta V(u)\varepsilon Z(M,U)$.
+
+For~\ref{s2}, if $M+v$ is not $\cF'$-clean then $Z(M+v,U)=0$. Otherwise it is positive by~\ref{s1}, and by~\ref{s3} it is at most $(1+\beta\varepsilon T(t))Z(M,U)=\beta Z(M,U)$.
+\end{proof}
+
+For graphs the lower bound in~\ref{s3} says that $Z(M+v,U)\ge Z(M,U)$ whenever $M+v$ is clean.
+
+\begin{lemma}\label{lem:signedtail}
+In the setting of Lemma~\ref{lem:signed}, Lemma~\ref{lem:law} holds with $\theta=\theta_t$. Let $X$ be the resulting random partial transversal, and let $g$ and $\rho$ be as in Lemma~\ref{lem:tail}. For $z\in(0,1)$ let
+\begin{equation}\label{eq:a}
+u=\frac{t(1-z)}{1+tz},\qquad a=(1-\rho)\,\frac{t}{1+t}\,\bigl(1-\varepsilon T(t)-\varepsilon V(u)\bigr).
+\end{equation}
+If $a\ge0$, then $\Prob(|X|<h\mid X\supseteq g)\le z^{\,r-h+1}\bigl(1-(1-z)a\bigr)^{N-r}$ for every integer $h\ge1$.
+\end{lemma}
+
+\begin{proof}
+The proof of Lemma~\ref{lem:law} uses only the positivity in Lemma~\ref{lem:key}\ref{k1}, for which we now have Lemma~\ref{lem:signed}\ref{s1}. In the proof of Lemma~\ref{lem:tail} the activity becomes $\theta'=(1-z)\theta_t$. Then $\beta\theta'=(1-z)t/(1+t)$, and the value of $u$ belonging to $\theta'$ is the one in~\eqref{eq:a}. At least $(1-\rho)n$ of the summands in~\eqref{eq:peel} are at least $(1-\beta\varepsilon V(u))Z'(g,U-i)$, and the others are nonnegative. Since $\theta_t(1-\beta\varepsilon V(u))=\frac{t}{1+t}(\beta^{-1}-\varepsilon V(u))$, removing a part changes $Z'$ by a factor of at most $1-(1-z)a$. The rest of the proof is unchanged.
+\end{proof}
+
+\subsection{Sharper constants, demands and bounded weights}
+
+\begin{theorem}\label{thm:sharp}
+Let $q>r\ge2$ and let $G$ be an $r$-graph on $n$ vertices with $\delta_{r-1}(G)\ge(1-\kappa_rq^{-(r-1)})n$. For every function $w\colon E(G)\to[1-\frac{\eta}{10},1]$ there are nonnegative weights on the copies of $\Kqr$ in $G$ under which every edge $e$ has load $w(e)$ and every copy has weight at most $M n^{r-q}$, where $M$ depends only on $q$ and $r$. In particular, $\dstar(\Kqr)\le1-\kappa_rq^{-(r-1)}$.
+\end{theorem}
+
+Taking $w=1$ gives a fractional decomposition. By scaling, the theorem realises exactly any positive demands on the edges whose minimum is at least $1-\frac{\eta}{10}$ times their maximum. The order $n^{r-q}$ is best possible for fixed $q$ and $r$, because $G$ has $\Omega_{q,r}(n^r)$ edges and at most $n^q$ copies of $\Kqr$.
+
+\begin{proof}
+If $n<r-1$ there is nothing to prove. Put $\gamma=\kappa_rq^{-(r-1)}$ and define $\cF$ from $G$ as in Section~\ref{sec:host}, with $N$ parts, where $N$ is given in Table~\ref{tab:par}. The members of $\cF$ have at most $r$ vertices. The estimates in Section~\ref{sec:host} for $H$ and for the lifts of edges hold for all $N\ge r$ and all $\gamma$ satisfying~\eqref{eq:nonnbr}. They show that $\cF$ satisfies $H(\varepsilon)$ for every $\varepsilon\ge\gamma\binom{N-1}{r-1}$, and that Lemma~\ref{lem:signedtail} applies to every lift of an edge with $\rho=r\gamma$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& $N$ & $\varepsilon$ & $t$ & $z$ & $u$\\
+\midrule
+$r=2$ & $200q$ & $40/3$ & $3/80$ & $2/5$ & not needed\\
+$r=3$ & $14q$ & $\frac{1}{400q^2}\binom{14q-1}{2}$ & $1$ & $11/25$ & $7/18$\\
+$r\ge4$ & $6rq$ & $1/(2r)$ & $1$ & $1/2$ & $1/3$\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{Parameters in the proof of Theorem~\ref{thm:sharp}.}\label{tab:par}
+\end{table}
+
+\emph{Step 1: the size of $X$.} In each row $\varepsilon\ge\gamma\binom{N-1}{r-1}$ and $\varepsilon T(t)\le\frac12$. We claim that, for $a$ as in~\eqref{eq:a},
+\begin{equation}\label{eq:sharptest}
+\binom{rq}{r}\bigl(1-(1-z)a\bigr)^{N-r}\le\tfrac{9}{10}\,z^{\,rq-r-1}.
+\end{equation}
+By Lemma~\ref{lem:signedtail} with $h=rq$, this gives $\Prob(|X|<rq\mid X\supseteq g)\le\frac{9}{10}\eta$ for every lift $g$ of an edge.
+
+\emph{The case $r=2$.} Here $a=\frac{3}{166}\bigl(1-\frac{2}{15q}\bigr)$ and
+\[
+(1-z)a(N-2)>\tfrac{9}{830}\bigl(200q-\tfrac{86}{3}\bigr)=\tfrac{180}{83}q-\tfrac{129}{415}.
+\]
+We use $1-x\le\ee^{-x}$, $\binom{2q}{2}<2q^2$, and $\ln q\le\ln6+\frac q6-1$. By these, the logarithm of the right-hand side of~\eqref{eq:sharptest} minus that of the left-hand side is at least
+\[
+\Bigl(\tfrac{180}{83}-2\ln\tfrac52-\tfrac13\Bigr)q-\tfrac{129}{415}+3\ln\tfrac52-\ln2-\ln\tfrac{10}{9}+2-2\ln6 .
+\]
+The coefficient of $q$ is greater than $0.002$ and the constant term is greater than $0.05$.
+
+\emph{The case $r=3$.} Here $\varepsilon<\frac{49}{200}$. The four cases $4\le q\le7$ of~\eqref{eq:sharptest} were checked in exact rational arithmetic (see Section~\ref{sec:lean}). For $q\ge8$ we have
+\[
+a\ge\tfrac12\Bigl(1-\tfrac{3}{25600}\Bigr)\Bigl(1-\tfrac{49}{200}\cdot\tfrac{373}{324}\Bigr),\qquad\text{and so}\qquad -\ln\bigl(1-\tfrac{14}{25}a\bigr)>0.2243 .
+\]
+Since $\binom{3q}{3}<\frac92q^3$, the same difference of logarithms is at least
+\[
+0.2243(14q-3)-(3q-4)\ln\tfrac{25}{11}-\ln\tfrac92-\ln\tfrac{10}{9}-3\ln q>0.67q+1-3\ln q .
+\]
+This is positive at $q=8$ and increasing for $q\ge8$.
+
+\emph{The case $r\ge4$.} We only use $r\ge3$. Since $V(\frac13)=\frac19$ and $r\gamma=\frac{(r-1)!}{2(6rq)^{r-1}}\le\frac1{5184}$, we have
+\[
+(1-z)a=\tfrac14(1-r\gamma)\Bigl(1-\frac{5}{9r}\Bigr)>0.203 .
+\]
+Using $\binom{rq}{r}\le(\ee q)^r$ and $\ln2>\ln\frac{10}{9}$, the difference of logarithms is at least $r$ times
+\[
+0.203(6q-1)-(q-1)\ln2-1-\ln q>0.52q-0.511-\ln q .
+\]
+This is positive at $q=4$ and increasing for $q\ge4$. This proves~\eqref{eq:sharptest}.
+
+\emph{Step 2: the loads.} Define $\Phi$ as in Section~\ref{sec:host}, with $p=\theta_t/n$. By Step~1 the load $\ell(e)$ of every edge under $\Phi$ lies in $[L,1]$, where $L=1-\frac{9}{10}\eta$. In Step~3 of the proof of Lemma~\ref{lem:fix} use $\varphi(e)=Lw(e)/\ell(e)$ instead. This is at most $1$, and it is at least $L(1-\frac{\eta}{10})\ge1-\eta$, so Step~2 of that proof applies. The resulting loads are $\ell(e)\varphi(e)=Lw(e)$, and dividing by $L$ gives the loads $w(e)$.
+
+\emph{Step 3: the weights.} Let $Q$ be a set of $h=rq$ vertices that spans a clique in $G$. There are $(N)_h$ partial transversals of size $h$ that $\pi$ maps onto $Q$. All of them are clean, and $X$ contains each with probability $p^h$. The binomial coefficients in the definition of $\Phi$ are at least $1$, so
+\[
+\Phi(Q)\le\frac{\Prob(\pi(X)\supseteq Q)}{(N)_rp^r}\le\frac{(N)_hp^h}{(N)_rp^r}\le(Np)^{h-r}=(N\theta_t)^{h-r}n^{r-h}.
+\]
+In Step~2 each copy of $\Kqr$ inside $Q$ receives at most $\Phi(Q)/L$, because its weight before scaling is at most the load of any of its edges, which is at most $1$. A given copy of $\Kqr$ lies in at most $n^{h-q}$ sets $Q$. So its total weight is at most $L^{-1}(N\theta_t)^{h-r}n^{r-q}$, and $N\theta_t$ depends only on $q$ and $r$.
+\end{proof}
+
+The formula in the last line of~\eqref{eq:kappa} is also valid for $r=3$, where it gives $\frac1{972}$. We make no claim that any of these constants is best possible.
+
+\subsection{Arbitrary hypergraphs in place of cliques}
+
+A \emph{copy} of an $r$-graph $F$ in $G$ is a subgraph of $G$ isomorphic to $F$. Fractional $F$-decompositions and $\dstar(F)$ are defined as for $\Kqr$.
+
+\begin{corollary}\label{cor:F}
+Let $q>r\ge2$ and let $F$ be an $r$-graph with $q$ vertices and at least one edge. Every $r$-graph with a fractional $\Kqr$-decomposition has a fractional $F$-decomposition. Hence
+\[
+\dstar(F)\le\dstar(\Kqr)\le1-\frac{\kappa_r}{q^{\,r-1}} .
+\]
+Under the hypotheses of Theorem~\ref{thm:sharp}, the edge loads $w$ are also realised by nonnegative weights on the copies of $F$ in $G$.
+\end{corollary}
+
+\begin{proof}
+Let $Q$ be a $q$-set that spans a clique in $G$. Of the $q!$ bijections $V(F)\to Q$, exactly $m=|E(F)|\,r!\,(q-r)!$ map some edge of $F$ onto a given edge in $Q$. Replace the weight $w_Q$ of $Q$ by weight $w_Q/m$ on the image of $F$ under each bijection. The load of every edge is unchanged.
+\end{proof}
+
+We do not claim that the exponent $r-1$ is optimal for every $F$. The bounded weights in Theorem~\ref{thm:sharp} lead directly to approximate decompositions.
+
+\begin{corollary}\label{cor:approx}
+Let $q>r\ge2$, let $F$ be an $r$-graph with $q$ vertices and at least one edge, and let $\xi>0$. If $n$ is sufficiently large, then every $r$-graph $G$ on $n$ vertices with $\delta_{r-1}(G)\ge(1-\kappa_rq^{-(r-1)})n$ contains edge-disjoint copies of $F$ that cover all but at most $\xi|E(G)|$ edges of $G$.
+\end{corollary}
+
+\begin{proof}
+Let $b=|E(F)|$. If $b=1$ the statement is trivial, so let $b\ge2$. Take the weights on copies of $\Kqr$ from Theorem~\ref{thm:sharp} with $w=1$, and then the weights on copies of $F$ from Corollary~\ref{cor:F}. Let $\omega(A)$ be the total weight of the copies of $F$ with edge set $A$. Every edge of $G$ has load $1$. Two distinct edges of $G$ together span at least $r+1$ vertices, so at most $n^{q-r-1}$ copies of $\Kqr$ contain both. Hence the sets $A$ containing both edges have total weight at most $n^{q-r-1}\cdot Mn^{r-q}=M/n$. In particular $\omega(A)\le M/n$ for every $A$.
+
+Let $n$ be so large that $Mn^{-1/2}\le1$. Form a random $b$-uniform hypergraph $J$ with vertex set $E(G)$ by including each set $A$ independently with probability $n^{1/2}\omega(A)$. The degree of each vertex of $J$ is a sum of independent indicators with mean $D=n^{1/2}$. By Chernoff's inequality it lies in $(1\pm n^{-1/8})D$ with probability at least $1-2\exp(-n^{1/4}/3)$. The number of members of $J$ containing two given vertices has mean at most $Mn^{-1/2}$, so it exceeds $4r$ with probability at most $(Mn^{-1/2})^{4r+1}$. There are at most $n^r$ vertices and $n^{2r}$ pairs. So for large $n$ there is an outcome in which all degrees are $(1+o(1))D$ and all pair degrees are at most $4r=o(D)$. By the theorem of Pippenger and Spencer~\cite{PS}, such a $J$ is a union of $(1+o(1))D$ matchings. Since $J$ has $(1+o(1))D|E(G)|/b$ members, one of the matchings covers $(1-o(1))|E(G)|$ vertices of $J$. It corresponds to the required copies of $F$.
+\end{proof}
+
+The passage from fractional to approximate decompositions also follows, for every $F$, from the theorem of R\"odl, Schacht, Siggers and Tokushige~\cite{RSST}, whose proof uses hypergraph regularity. Delcourt, Lesgourgues and Postle used it in this way for cliques~\cite[Corollary 1.5]{DLP}. The bounded weights make regularity unnecessary here.
+
+\subsection{Resilience and layered designs}
+
+An \emph{$(n,q,r,\lambda)$-design} is a multiset of $q$-subsets (blocks) of an $n$-set such that each $r$-subset lies in exactly $\lambda$ blocks. The next result uses the constant $c_1=c_1(r)$ of Henderson and Postle's Theorem~\ref{thm:HP}, and depends on that theorem.
+
+\begin{corollary}\label{cor:resil}
+Let $q>r\ge3$ and $0<\sigma<1$, and put
+\[
+D=\min\Bigl\{\frac{(1-\sigma)\kappa_r}{q^{\,r-1}},\ \frac{c_1}{\binom{q}{r-1}}\Bigr\}.
+\]
+The following hold for all sufficiently large $n$.
+\begin{enumerate}
+\item\label{r1} Let $R$ be an $r$-graph on $n$ vertices in which each $(r-1)$-set lies in at most $Dn-(r-1)$ edges. If the complement of $R$ is $\Kqr$-divisible, then it has a $\Kqr$-decomposition.
+\item\label{r2} Suppose that $\binom{q-i}{r-i}$ divides $\binom{n-i}{r-i}$ for each $0\le i<r$. Let $\lambda\ge1$, and let $P_1,\dots,P_\lambda$ be partial $(n,q,r)$-Steiner systems on the same points, in each of which every $(r-1)$-set lies in at most $(Dn-r+1)/(q-r+1)$ blocks. Then some $(n,q,r,\lambda)$-design contains $P_1,\dots,P_\lambda$ as disjoint sub-multisets.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~\ref{r1}, the complement $G$ of $R$ satisfies $\delta_{r-1}(G)\ge n-(r-1)-(Dn-(r-1))=(1-D)n$. With $\xi=\sigma\kappa_rq^{-(r-1)}$, Theorem~\ref{thm:sharp} gives $\dstar(\Kqr)+\xi\le1-(1-\sigma)\kappa_rq^{-(r-1)}\le1-D$. Also $1-c_1/\binom{q}{r-1}\le1-D$, and Theorem~\ref{thm:HP} applies.
+
+For~\ref{r2}, fix $j$ and let $R$ be the $r$-graph of all $r$-sets that lie in a block of $P_j$. Each block containing an $(r-1)$-set covers $q-r+1$ of the $r$-sets containing it, so the condition in~\ref{r1} holds. The complement of $R$ is $\Kqr$-divisible, as in the proof of Corollary~\ref{cor:steiner}. So $P_j$ extends to an $(n,q,r)$-Steiner system, and the bound on $n$ does not depend on $j$ or $\lambda$. The union of these $\lambda$ systems, with multiplicity, is the required design.
+\end{proof}
+
+In particular, Theorem~\ref{thm:gko} holds with $C=\min\{(1-\sigma)\kappa_r,c_1\}$ for every $\sigma\in(0,1)$. Henderson and Postle state that their proof gives $c_1=1/(2^{2r+2}\,3^r\,r^{r+1})$. This is smaller than both $c(r)/2$ and $\kappa_r/2$. So with this value Theorem~\ref{thm:gko} holds with $C=c_1$, and the constant in the fractional theorem is no longer what limits it. The sharper $\kappa_r$ would matter for decompositions only if $c_1$ were increased. Blocks may be repeated between layers in~\ref{r2}.
+
+\subsection{Lower degrees}
+
+For $1\le d<r$ let $\delta_d(G)$ be the minimum number of edges containing a given $d$-set of vertices. It is at most $\binom{n-d}{r-d}$ for every $r$-graph on $n$ vertices. For $d=r-1$ and any fixed $c<\kappa_r$, a proportion $1-cq^{-(r-1)}$ of this maximum suffices for all sufficiently large $n$, by Theorem~\ref{thm:sharp}. For smaller $d$ no fixed proportion below $1$ suffices, so the threshold for $\delta_d$, normalised by $\binom{n-d}{r-d}$, equals $1$.
+
+\begin{proposition}\label{prop:lower}
+Let $q>r\ge3$, $1\le d\le r-2$ and $n\ge r$. There is an $r$-graph $G$ on $n$ vertices with
+\[
+\delta_d(G)\ge\binom{n-d}{r-d}-(n-r)=(1-o(1))\binom{n-d}{r-d}
+\]
+that has no fractional $\Kqr$-decomposition.
+\end{proposition}
+
+\begin{proof}
+Fix a set $S$ of $r-1$ vertices and delete from the complete $r$-graph all but one of the $n-r+1$ edges containing $S$. This removes at most $n-r$ edges containing any given $d$-set, and $\binom{n-d}{r-d}$ has order at least $n^2$ since $r-d\ge2$. Let $S\cup\{x\}$ be the edge that was kept. A copy of $\Kqr$ containing it would have a further vertex $y$, since $q>r$, and then $S\cup\{y\}$ would be a second edge containing $S$. So the edge $S\cup\{x\}$ lies in no copy of $\Kqr$.
+\end{proof}
+
+
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main}, with the constant $c(r)=(r-1)!/(16(12r)^{r-1})$, and all the lemmas of Sections~\ref{sec:key}--\ref{sec:host} have been formalised in Lean~4.37.0 with Mathlib~v4.37.0. The formal statement is built from standard Mathlib objects by a few short definitions. An $r$-graph on $n$ vertices is a term of type \lean{Finset (Finset (Fin n))} all of whose members have $r$ elements, the codegree condition refers to all $(r-1)$-subsets of \mbox{\lean{Fin n}}, and a fractional decomposition is a function from vertex sets to $\mathbb R$ that is nonnegative, vanishes off the $q$-cliques, and sums to $1$ over the sets containing any given edge. Table~\ref{tab:lean} lists the main declarations, all in the namespace \lean{OptimalExponent}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.55\textwidth}@{}}
+\toprule
+Statement & Declaration\\
+\midrule
+Lemma~\ref{lem:key} & \lean{key_lemma}, \lean{Z_pos}\\
+Lemma~\ref{lem:law} & \lean{exists_law}, \lean{law_superset}\\
+Lemma~\ref{lem:tail} & \lean{law_tail}\\
+Lemma~\ref{lem:fix} & \lean{missing_edge}, \lean{realise_loads}, \lean{fixing}\\
+Property $H(\varepsilon)$ of $\cF$ & \lean{host_hyp}\\
+Theorem~\ref{thm:main}, under~\eqref{eq:gamma} & \lean{fractional}\\
+Theorem~\ref{thm:main}, as stated & \lean{fractional_explicit}, \lean{fracThreshold_le}\\
+Theorem~\ref{thm:gko}, given Theorem~\ref{thm:HP} & \lean{glock_kuhn_osthus}\\
+Corollary~\ref{cor:steiner}, given Theorem~\ref{thm:HP} & \lean{steiner_completion}\\
+\bottomrule
+\end{tabular}
+\vspace{6pt}
+\caption{Formalised statements. Lemma~\ref{lem:tail} is formalised in the equivalent form obtained by multiplying through by $\Prob(X\supseteq g)=p^r$.}\label{tab:lean}
+\end{table}
+
+The development contains no \lean{sorry}, no \lean{native_decide} and no added axioms. For each declaration in the table, \texttt{\#print axioms} reports exactly \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The compiled library was also replayed through the Lean kernel with \lean{leanchecker}.
+
+The boundary of the verification is as follows. Theorem~\ref{thm:main} is proved in Lean without additional hypotheses. Theorem~\ref{thm:gko} and Corollary~\ref{cor:steiner} are proved in Lean as implications, with the statement of Theorem~\ref{thm:HP} for the given $r$ as a visible hypothesis named \lean{HendersonPostle}. We have not formalised or independently checked the proof of Theorem~\ref{thm:HP}, for which we rely on~\cite{HP}. The lower bound in~\eqref{eq:lower} is quoted from the literature and is not formalised.
+
+Section~\ref{sec:ext} is not part of the Lean development. Its results, including the constants $\kappa_r$ of~\eqref{eq:kappa}, rest on the proofs given there. The accompanying script \texttt{scripts/\allowbreak verify\_\allowbreak sharp\_\allowbreak constants.py} checks the numerical steps of those proofs in exact rational arithmetic, with rational enclosures for logarithms, and tests Lemmas~\ref{lem:signed} and~\ref{lem:signedtail} and the counting identities on small instances.
+
+\section*{Acknowledgements and verification note}
+
+This work builds directly on the papers of Delcourt, Lesgourgues and Postle~\cite{DLP} and of Henderson and Postle~\cite{HP}.
+
+The argument, the formalisation and the text were developed with substantial assistance from AI systems, principally Anthropic's Claude, under the direction of the author, who takes full responsibility for the content. Separate AI models reviewed earlier drafts adversarially, and their comments led to corrections to the statements of Lemmas~\ref{lem:key} and~\ref{lem:tail}. The paper has not yet been peer reviewed. The Lean sources and the exact-arithmetic scripts accompany the paper.
+
+\begin{thebibliography}{99}\footnotesize\raggedright
+
+\bibitem{BKLMO} B. Barber, D. K\"uhn, A. Lo, R. Montgomery and D. Osthus, Fractional clique decompositions of dense graphs and hypergraphs, \emph{J. Combin. Theory Ser. B} \textbf{127} (2017), 148--186. \href{https://arxiv.org/abs/1507.04985}{arXiv:1507.04985}.
+
+\bibitem{BencsBuys} F. Bencs and P. Buys, Optimal zero-free regions for the independence polynomial of bounded degree hypergraphs, \emph{Random Structures Algorithms} \textbf{66} (2025), no.~4. \href{https://arxiv.org/abs/2306.00122}{arXiv:2306.00122}.
+
+\bibitem{DHLP} M. Delcourt, C. Henderson, T. Lesgourgues and L. Postle, Beyond Nash-Williams: counterexamples to clique decomposition thresholds for all cliques larger than triangles, preprint (2025). \href{https://arxiv.org/abs/2508.20819}{arXiv:2508.20819}.
+
+\bibitem{DLP} M. Delcourt, T. Lesgourgues and L. Postle, Fractional clique decompositions of dense hypergraphs, \emph{Bull. London Math. Soc.} \textbf{58} (2026), no.~5, e70382. \href{https://arxiv.org/abs/2510.07225}{arXiv:2510.07225}. Numbered references are to the arXiv version.
+
+\bibitem{DP} M. Delcourt and L. Postle, A proof of Nash-Williams' conjecture, preprint (2026). \href{https://arxiv.org/abs/2606.11178}{arXiv:2606.11178}.
+
+\bibitem{Dukes} P. Dukes, Rational decomposition of dense hypergraphs and some related eigenvalue estimates, \emph{Linear Algebra Appl.} \textbf{436} (2012), 3736--3746. Corrigendum: \textbf{467} (2015), 267--269.
+
+\bibitem{GMPST} D. Galvin, G. McKinley, W. Perkins, M. Sarantis and P. Tetali, On the zeroes of hypergraph independence polynomials, \emph{Combin. Probab. Comput.} \textbf{33} (2024), 65--84. \href{https://arxiv.org/abs/2211.00464}{arXiv:2211.00464}.
+
+\bibitem{GKLO} S. Glock, D. K\"uhn, A. Lo and D. Osthus, The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$, \emph{Mem. Amer. Math. Soc.} \textbf{284} (2023), no.~1406. \href{https://arxiv.org/abs/1611.06827}{arXiv:1611.06827}.
+
+\bibitem{GKO} S. Glock, D. K\"uhn and D. Osthus, Extremal aspects of graph and hypergraph decomposition problems, in \emph{Surveys in Combinatorics 2021}, Cambridge University Press, 2021, 235--266. \href{https://arxiv.org/abs/2008.00926}{arXiv:2008.00926}.
+
+\bibitem{HP} C. Henderson and L. Postle, On the hypergraph Nash-Williams' conjecture, preprint (2025). \href{https://arxiv.org/abs/2512.04071}{arXiv:2512.04071}.
+
+\bibitem{Keevash} P. Keevash, The existence of designs, preprint (2014). \href{https://arxiv.org/abs/1401.3665}{arXiv:1401.3665}.
+
+\bibitem{KMV} A. Kostochka, D. Mubayi and J. Verstra\"ete, On independent sets in hypergraphs, \emph{Random Structures Algorithms} \textbf{44} (2014), 224--239. \href{https://arxiv.org/abs/1106.3098}{arXiv:1106.3098}.
+
+\bibitem{LZ} A. Lo and Y. Zhao, Codegree Tur\'an density of complete $r$-uniform hypergraphs, \emph{SIAM J. Discrete Math.} \textbf{32} (2018), 1154--1158. \href{https://arxiv.org/abs/1801.01393}{arXiv:1801.01393}.
+
+\bibitem{Montgomery} R. Montgomery, Fractional clique decompositions of dense graphs, \emph{Random Structures Algorithms} \textbf{54} (2019), 779--796. \href{https://arxiv.org/abs/1711.03382}{arXiv:1711.03382}.
+
+\bibitem{NashWilliams} C. St J. A. Nash-Williams, An unsolved problem concerning decomposition of graphs into triangles, in \emph{Combinatorial Theory and its Applications III}, North-Holland, 1970, 1179--1183.
+
+\bibitem{Neumann} J. P. Neumann, A multi-body Dobrushin--Sokal criterion -- Part~I, preprint (2025). \href{https://arxiv.org/abs/2508.12078}{arXiv:2508.12078}.
+
+\bibitem{PS} N. Pippenger and J. Spencer, Asymptotic behavior of the chromatic index for hypergraphs, \emph{J. Combin. Theory Ser. A} \textbf{51} (1989), 24--42.
+
+\bibitem{RSST} V. R\"odl, M. Schacht, M. H. Siggers and N. Tokushige, Integer and fractional packings of hypergraphs, \emph{J. Combin. Theory Ser. B} \textbf{97} (2007), 245--268.
+
+\bibitem{RS} V. R\"odl and E. \v{S}inajov\'a, Note on independent sets in Steiner systems, \emph{Random Structures Algorithms} \textbf{5} (1994), 183--190.
+
+\bibitem{ScottSokal} A. D. Scott and A. D. Sokal, The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma, \emph{J. Stat. Phys.} \textbf{118} (2005), 1151--1261. \href{https://arxiv.org/abs/cond-mat/0309352}{arXiv:cond-mat/0309352}.
+
+\bibitem{Shearer} J. B. Shearer, On a problem of Spencer, \emph{Combinatorica} \textbf{5} (1985), 241--245.
+
+\bibitem{Yuster} R. Yuster, Fractional decompositions of dense hypergraphs, \emph{Bull. London Math. Soc.} \textbf{39} (2007), 156--166.
+
+\bibitem{ZG} M. Zhang and G. Ge, Progress towards generalized Nash-Williams' conjecture on $K_4$-decompositions, preprint (2025). \href{https://arxiv.org/abs/2510.07783}{arXiv:2510.07783}.
+
+\end{thebibliography}
+\end{document}
