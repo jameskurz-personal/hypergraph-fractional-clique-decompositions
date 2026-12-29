@@ -30,7 +30,7 @@ Exact decompositions come from a theorem of Henderson and Postle ([arXiv:2512.04
 
 **Sharper constants and extensions.** Section 5 of the paper goes further under the same kind of condition.
 
-- The constant in Theorem 1.1 improves to 1/15 for r = 2, 1/400 for r = 3, and (r−1)! / (2r·(6r)^(r−1)) for r ≥ 4. For graphs this allows more than six times the loss in Montgomery's 2019 theorem.
+- The constant in Theorem 1.1 improves to 1/15 for r = 2, 1/400 for r = 3, and (r−1)! / (2r·(6r)^(r−1)) for r ≥ 4. For graphs (r = 2), our companion paper [Pair-Marginal Extension and Fractional Clique Decompositions of Partite Graphs](https://github.com/jameskurz-personal/pair-marginal-extension-partite-cliques) sharpens the graph constant further to 1/(8q + O(log q)) at the same optimal 1/q order.
 - The clique weights can be spread as evenly as possible, up to a constant factor, and can meet slightly uneven targets on the edges.
 - The q-clique can be replaced by any r-graph F with q vertices and at least one edge.
 - There are always edge-disjoint copies of F covering almost every edge, with no divisibility test.
